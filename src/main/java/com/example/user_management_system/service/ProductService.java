@@ -8,8 +8,12 @@ import com.example.user_management_system.exception.CategoryNotFoundException;
 import com.example.user_management_system.exception.ProductNotFoundException;
 import com.example.user_management_system.repository.CategoryRepository;
 import com.example.user_management_system.repository.ProductRepository;
+import com.example.user_management_system.specification.ProductSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -23,10 +27,9 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
-    public List<ProductResponse> getAllProducts() {
-        return productRepository.findAll().stream()
-                .map(this::toResponse)
-                .toList();
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(this::toResponse);
     }
 
     public ProductResponse getProductById(Long id) {
@@ -39,10 +42,9 @@ public class ProductService {
                 .toList();
     }
 
-    public List<ProductResponse> getActiveProducts() {
-        return productRepository.findByStatus(Product.Status.ACTIVE).stream()
-                .map(this::toResponse)
-                .toList();
+    public Page<ProductResponse> getActiveProducts(Pageable pageable) {
+        return productRepository.findByStatus(Product.Status.ACTIVE, pageable)
+                .map(this::toResponse);
     }
 
     public ProductResponse getActiveProductById(Long id) {
@@ -55,6 +57,18 @@ public class ProductService {
         return productRepository.findByCategoryIdAndStatus(categoryId, Product.Status.ACTIVE).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public Page<ProductResponse> searchProducts(String keyword, BigDecimal minPrice, BigDecimal maxPrice, Long categoryId, Pageable pageable) {
+        ProductSpecification specification = new ProductSpecification(keyword, minPrice, maxPrice, categoryId, Product.Status.ACTIVE);
+        return productRepository.findAll(specification, pageable)
+                .map(this::toResponse);
+    }
+
+    public Page<ProductResponse> searchAllProducts(String keyword, BigDecimal minPrice, BigDecimal maxPrice, Long categoryId, Pageable pageable) {
+        ProductSpecification specification = new ProductSpecification(keyword, minPrice, maxPrice, categoryId, null);
+        return productRepository.findAll(specification, pageable)
+                .map(this::toResponse);
     }
 
     public ProductResponse createProduct(ProductRequest request) {

@@ -2,10 +2,10 @@ package com.example.user_management_system.controller;
 
 import com.example.user_management_system.dto.response.AdminOrderResponse;
 import com.example.user_management_system.service.OrderService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/admin/orders")
@@ -18,8 +18,10 @@ public class AdminOrderController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AdminOrderResponse>> getAllOrders() {
-        return ResponseEntity.ok(orderService.getAllOrders());
+    public ResponseEntity<Page<AdminOrderResponse>> getAllOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(orderService.getAllOrders(PageRequest.of(page, size)));
     }
 
     @GetMapping("/{id}")

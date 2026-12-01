@@ -1,6 +1,6 @@
-## Tổng cộng: 52 endpoint (30 admin + 22 portal)
+## Tổng cộng: 56 endpoint (33 admin + 23 portal)
 
-## Admin (30 endpoint)
+## Admin (33 endpoint)
 
 | Method | Path | Quyền | Mô tả |
 |---|---|---|---|
@@ -24,8 +24,10 @@
 | PATCH | /admin/categories/{id} | ADMIN | Admin sửa 1 phần thông tin danh mục |
 | DELETE | /admin/categories/{id} | ADMIN | Admin xoá 1 danh mục |
 | GET | /admin/products | ADMIN | Lấy danh sách tất cả sản phẩm |
+| GET | /admin/products/search | ADMIN | Tìm kiếm sản phẩm theo keyword, minPrice, maxPrice, categoryId (cả ACTIVE lẫn INACTIVE) |
 | GET | /admin/products/{id} | ADMIN | Lấy chi tiết 1 sản phẩm theo id |
 | GET | /admin/products/category/{categoryId} | ADMIN | Lấy danh sách sản phẩm theo danh mục |
+| POST | /admin/products/upload-image | ADMIN | Upload ảnh sản phẩm (jpg/png/webp, tối đa 5MB), trả về URL ảnh |
 | POST | /admin/products | ADMIN | Admin tạo 1 sản phẩm mới |
 | PUT | /admin/products/{id} | ADMIN | Admin sửa toàn bộ thông tin 1 sản phẩm |
 | PATCH | /admin/products/{id} | ADMIN | Admin sửa 1 phần thông tin sản phẩm |
@@ -34,8 +36,9 @@
 | GET | /admin/orders/{id} | ADMIN | Lấy chi tiết 1 đơn hàng (kèm userId, userName) |
 | PATCH | /admin/orders/{id}/confirm | ADMIN | Xác nhận đơn hàng PENDING thành CONFIRMED |
 | PATCH | /admin/orders/{id}/cancel | ADMIN | Hủy đơn hàng PENDING hoặc CONFIRMED, hoàn stock |
+| GET | /admin/statistics | ADMIN | Thống kê doanh thu, đơn hàng theo trạng thái, tổng user/sản phẩm/danh mục, top 5 bán chạy |
 
-## Portal (22 endpoint)
+## Portal (23 endpoint)
 
 | Method | Path | Quyền | Mô tả |
 |---|---|---|---|
@@ -50,6 +53,7 @@
 | GET | /portal/categories | PUBLIC | Lấy danh sách danh mục ACTIVE |
 | GET | /portal/categories/{id} | PUBLIC | Lấy chi tiết 1 danh mục ACTIVE theo id |
 | GET | /portal/products | PUBLIC | Lấy danh sách sản phẩm ACTIVE |
+| GET | /portal/products/search | PUBLIC | Tìm kiếm sản phẩm ACTIVE theo keyword, minPrice, maxPrice, categoryId |
 | GET | /portal/products/{id} | PUBLIC | Lấy chi tiết 1 sản phẩm ACTIVE theo id |
 | GET | /portal/products/category/{categoryId} | PUBLIC | Lấy danh sách sản phẩm ACTIVE theo danh mục |
 | GET | /portal/cart | USER | Xem giỏ hàng |
