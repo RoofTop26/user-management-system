@@ -4,6 +4,7 @@ import com.example.user_management_system.dto.request.CheckoutRequest;
 import com.example.user_management_system.dto.response.AdminOrderResponse;
 import com.example.user_management_system.dto.response.OrderItemResponse;
 import com.example.user_management_system.dto.response.OrderResponse;
+import com.example.user_management_system.dto.response.StatisticsResponse;
 import com.example.user_management_system.entity.CartItem;
 import com.example.user_management_system.entity.Order;
 import com.example.user_management_system.entity.OrderItem;
@@ -12,11 +13,13 @@ import com.example.user_management_system.entity.User;
 import com.example.user_management_system.exception.OrderValidationException;
 import com.example.user_management_system.exception.UserNotFoundException;
 import com.example.user_management_system.repository.CartItemRepository;
+import com.example.user_management_system.repository.CategoryRepository;
 import com.example.user_management_system.repository.OrderItemRepository;
 import com.example.user_management_system.repository.OrderRepository;
 import com.example.user_management_system.repository.ProductRepository;
 import com.example.user_management_system.repository.UserRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,13 +36,15 @@ public class OrderService {
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
 
-    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository, CartItemRepository cartItemRepository, ProductRepository productRepository, UserRepository userRepository) {
+    public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository, CartItemRepository cartItemRepository, ProductRepository productRepository, UserRepository userRepository, CategoryRepository categoryRepository) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.cartItemRepository = cartItemRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     @Transactional
@@ -179,6 +184,18 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
 
         return toAdminResponse(savedOrder, orderItems);
+    }
+
+    public StatisticsResponse getStatistics() {
+        return new StatisticsResponse(
+                orderRepository.sumTotalAmountByStatus(Order.Status.CONFIRMED),
+                orderRepository.countByStatus(Order.Status.PENDING),
+                orderRepository.countByStatus(Order.Status.CONFIRMED),
+                orderRepository.countByStatus(Order.Status.CANCELLED),
+                userRepository.count(),
+                productRepository.count(),
+                categoryRepository.count(),
+                orderItemRepository.findTopProducts(PageRequest.of(0, 5)));
     }
 
     private User findUser(String username) {

@@ -66,6 +66,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if (method.equals("GET") && path.startsWith("/uploads/")) {
+            return true;
+        }
+
         return false;
     }
 
