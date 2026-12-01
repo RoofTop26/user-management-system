@@ -38,6 +38,9 @@ public class Product {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    @Version
+    private Long version;
+
     public enum Status {
         ACTIVE, INACTIVE
     }
@@ -60,4 +63,5 @@ public class Product {
     public void setCategory(Category category) { this.category = category; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Long getVersion() { return version; }
 }

@@ -9,14 +9,17 @@ import com.example.user_management_system.entity.Order;
 import com.example.user_management_system.entity.OrderItem;
 import com.example.user_management_system.entity.Product;
 import com.example.user_management_system.entity.User;
-import com.example.user_management_system.exception.CartValidationException;
+import com.example.user_management_system.exception.OrderValidationException;
 import com.example.user_management_system.exception.UserNotFoundException;
 import com.example.user_management_system.repository.CartItemRepository;
 import com.example.user_management_system.repository.OrderItemRepository;
 import com.example.user_management_system.repository.OrderRepository;
 import com.example.user_management_system.repository.ProductRepository;
 import com.example.user_management_system.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,24 +42,25 @@ public class OrderService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public OrderResponse checkout(String username, CheckoutRequest request) {
         User user = findUser(username);
 
         List<CartItem> cartItems = cartItemRepository.findByUserId(user.getId());
 
         if (cartItems.isEmpty()) {
-            throw new CartValidationException("Giỏ hàng trống");
+            throw new OrderValidationException("Giỏ hàng trống");
         }
 
         for (CartItem cartItem : cartItems) {
             Product product = cartItem.getProduct();
 
             if (product.getStatus() != Product.Status.ACTIVE) {
-                throw new CartValidationException("Sản phẩm " + product.getName() + " không còn được bán");
+                throw new OrderValidationException("Sản phẩm " + product.getName() + " không còn được bán");
             }
 
             if (product.getStock() < cartItem.getQuantity()) {
-                throw new CartValidationException("Sản phẩm " + product.getName() + " không đủ hàng trong kho");
+                throw new OrderValidationException("Sản phẩm " + product.getName() + " không đủ hàng trong kho");
             }
         }
 
@@ -96,12 +100,11 @@ public class OrderService {
         return toResponse(savedOrder, orderItems);
     }
 
-    public List<OrderResponse> getOrders(String username) {
+    public Page<OrderResponse> getOrders(String username, Pageable pageable) {
         User user = findUser(username);
 
-        return orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
-                .map(order -> toResponse(order, orderItemRepository.findByOrderId(order.getId())))
-                .toList();
+        return orderRepository.findByUserIdOrderByCreatedAtDesc(user.getId(), pageable)
+                .map(order -> toResponse(order, orderItemRepository.findByOrderId(order.getId())));
     }
 
     public OrderResponse getOrder(String username, Long orderId) {
@@ -110,12 +113,13 @@ public class OrderService {
         return toResponse(order, orderItemRepository.findByOrderId(order.getId()));
     }
 
+    @Transactional
     public OrderResponse cancelOrder(String username, Long orderId) {
         User user = findUser(username);
         Order order = findOrder(user, orderId);
 
         if (order.getStatus() != Order.Status.PENDING) {
-            throw new CartValidationException("Chỉ được hủy đơn hàng đang chờ xác nhận");
+            throw new OrderValidationException("Chỉ được hủy đơn hàng đang chờ xác nhận");
         }
 
         List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
@@ -132,10 +136,9 @@ public class OrderService {
         return toResponse(savedOrder, orderItems);
     }
 
-    public List<AdminOrderResponse> getAllOrders() {
-        return orderRepository.findAll().stream()
-                .map(order -> toAdminResponse(order, orderItemRepository.findByOrderId(order.getId())))
-                .toList();
+    public Page<AdminOrderResponse> getAllOrders(Pageable pageable) {
+        return orderRepository.findAllByOrderByCreatedAtDesc(pageable)
+                .map(order -> toAdminResponse(order, orderItemRepository.findByOrderId(order.getId())));
     }
 
     public AdminOrderResponse getAdminOrder(Long orderId) {
@@ -147,7 +150,7 @@ public class OrderService {
         Order order = findOrderById(orderId);
 
         if (order.getStatus() != Order.Status.PENDING) {
-            throw new CartValidationException("Chỉ được xác nhận đơn hàng đang chờ xác nhận");
+            throw new OrderValidationException("Chỉ được xác nhận đơn hàng đang chờ xác nhận");
         }
 
         order.setStatus(Order.Status.CONFIRMED);
@@ -156,11 +159,12 @@ public class OrderService {
         return toAdminResponse(savedOrder, orderItemRepository.findByOrderId(savedOrder.getId()));
     }
 
+    @Transactional
     public AdminOrderResponse adminCancelOrder(Long orderId) {
         Order order = findOrderById(orderId);
 
         if (order.getStatus() == Order.Status.CANCELLED) {
-            throw new CartValidationException("Đơn hàng đã bị hủy");
+            throw new OrderValidationException("Đơn hàng đã bị hủy");
         }
 
         List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
@@ -184,10 +188,10 @@ public class OrderService {
 
     private Order findOrder(User user, Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new CartValidationException("Không tìm thấy đơn hàng với id: " + orderId));
+                .orElseThrow(() -> new OrderValidationException("Không tìm thấy đơn hàng với id: " + orderId));
 
         if (!order.getUser().getId().equals(user.getId())) {
-            throw new CartValidationException("Không tìm thấy đơn hàng với id: " + orderId);
+            throw new OrderValidationException("Không tìm thấy đơn hàng với id: " + orderId);
         }
 
         return order;
@@ -195,7 +199,7 @@ public class OrderService {
 
     private Order findOrderById(Long orderId) {
         return orderRepository.findById(orderId)
-                .orElseThrow(() -> new CartValidationException("Không tìm thấy đơn hàng với id: " + orderId));
+                .orElseThrow(() -> new OrderValidationException("Không tìm thấy đơn hàng với id: " + orderId));
     }
 
     private AdminOrderResponse toAdminResponse(Order order, List<OrderItem> orderItems) {

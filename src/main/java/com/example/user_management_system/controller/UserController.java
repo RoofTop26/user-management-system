@@ -1,15 +1,16 @@
 package com.example.user_management_system.controller;
 
 import com.example.user_management_system.dto.request.UserRequest;
+import com.example.user_management_system.dto.response.UserProfileResponse;
 import com.example.user_management_system.entity.User;
 import com.example.user_management_system.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/admin/users")
@@ -22,8 +23,10 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<Page<UserProfileResponse>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(userService.getAllUsers(PageRequest.of(page, size)));
     }
 
     @GetMapping("/{id}")

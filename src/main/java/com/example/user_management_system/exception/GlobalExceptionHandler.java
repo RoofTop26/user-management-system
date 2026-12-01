@@ -55,6 +55,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    @ExceptionHandler(OrderValidationException.class)
+    public ResponseEntity<Map<String, String>> handleOrderValidation(OrderValidationException ex) {
+        Map<String, String> body = new HashMap<>();
+        body.put("error", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
     @ExceptionHandler(CategoryHasProductsException.class)
     public ResponseEntity<Map<String, String>> handleCategoryHasProducts(CategoryHasProductsException ex) {
         Map<String, String> body = new HashMap<>();

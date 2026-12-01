@@ -1,14 +1,15 @@
 package com.example.user_management_system.service;
 
 import com.example.user_management_system.dto.request.UserRequest;
+import com.example.user_management_system.dto.response.UserProfileResponse;
 import com.example.user_management_system.entity.User;
 import com.example.user_management_system.exception.AccessDeniedException;
 import com.example.user_management_system.exception.UserNotFoundException;
 import com.example.user_management_system.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class UserService {
@@ -21,8 +22,16 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public Page<UserProfileResponse> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable)
+                .map(user -> new UserProfileResponse(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getName(),
+                        user.getEmail(),
+                        user.getDob(),
+                        user.getStatus(),
+                        user.getCreatedAt()));
     }
 
     public User getUserById(Long id) {

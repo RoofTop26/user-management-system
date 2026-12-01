@@ -4,11 +4,11 @@ import com.example.user_management_system.dto.request.CheckoutRequest;
 import com.example.user_management_system.dto.response.OrderResponse;
 import com.example.user_management_system.service.OrderService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/portal")
@@ -28,9 +28,12 @@ public class OrderController {
     }
 
     @GetMapping("/orders")
-    public ResponseEntity<List<OrderResponse>> getOrders(HttpServletRequest request) {
+    public ResponseEntity<Page<OrderResponse>> getOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request) {
         String username = (String) request.getAttribute("authenticatedUser");
-        return ResponseEntity.ok(orderService.getOrders(username));
+        return ResponseEntity.ok(orderService.getOrders(username, PageRequest.of(page, size)));
     }
 
     @GetMapping("/orders/{id}")
